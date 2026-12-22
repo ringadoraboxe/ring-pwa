@@ -1,0 +1,76 @@
+name: Pubblica Ring su GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-e-pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Installa .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Controlla che CSS e JS siano uguali nelle due app
+        run: |
+          diff RingApp.Pwa/wwwroot/css/ring.css RingAdminApp.Pwa/wwwroot/css/ring.css
+          diff RingApp.Pwa/wwwroot/js/ring.js   RingAdminApp.Pwa/wwwroot/js/ring.js
+
+      - name: Compila l'app ATLETI
+        run: dotnet publish RingApp.Pwa/RingApp.Pwa.csproj -c Release -o out/atleti
+
+      - name: Compila l'app GESTORE
+        run: dotnet publish RingAdminApp.Pwa/RingAdminApp.Pwa.csproj -c Release -o out/gestore
+
+      - name: Prepara il sito (indirizzi base, 404, .nojekyll)
+        run: |
+          REPO="${GITHUB_REPOSITORY#*/}"
+          if [[ "$REPO" == *.github.io ]]; then BASE="/"; else BASE="/${REPO}/"; fi
+          echo "Indirizzo base atleti:  ${BASE}"
+          echo "Indirizzo base gestore: ${BASE}gestione/"
+
+          mkdir -p site
+          cp -a out/atleti/wwwroot/. site/
+          mkdir -p site/gestione
+          cp -a out/gestore/wwwroot/. site/gestione/
+
+          sed -i "s|<base href=\"/\" />|<base href=\"${BASE}\" />|" site/index.html
+          sed -i "s|<base href=\"/\" />|<base href=\"${BASE}gestione/\" />|" site/gestione/index.html
+
+          grep -q "<base href=\"${BASE}\" />" site/index.html
+          grep -q "<base href=\"${BASE}gestione/\" />" site/gestione/index.html
+
+          cp site/index.html site/404.html
+          cp site/gestione/index.html site/gestione/404.html
+
+          touch site/.nojekyll
+
+      - name: Configura Pages
+        uses: actions/configure-pages@v5
+
+      - name: Carica il sito
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Pubblica
+        id: deployment
+        uses: actions/deploy-pages@v4
