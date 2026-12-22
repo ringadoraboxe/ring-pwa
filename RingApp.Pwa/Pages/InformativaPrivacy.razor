@@ -1,0 +1,91 @@
+@page "/privacy"
+@inject PrivacyService Privacy
+@inject DialogService Dialoghi
+@inject NavigazioneService Navigazione
+
+<PageTitle>Privacy</PageTitle>
+
+<Pagina Titolo="Privacy" IndietroA="/">
+    <ChildContent>
+
+        <div class="ring-colonna">
+
+            <h2 class="ring-titolo-pagina">@PrivacyTesti.Titolo</h2>
+
+            @foreach (var (titolo, testo) in PrivacyTesti.Sezioni)
+            {
+                <h3 class="ring-sottotitolo sinistra">@titolo</h3>
+                <p>@testo</p>
+            }
+
+            <hr class="ring-linea" />
+
+            <p class="ring-consenso">@PrivacyTesti.FraseConsenso</p>
+
+            @if (_pronto)
+            {
+                <p class="centro">
+                    @if (_accettata)
+                    {
+                        <text>Consenso dato il @_data. L'app è sbloccata.</text>
+                    }
+                    else
+                    {
+                        <text>Consenso non ancora dato: l'app resta bloccata.</text>
+                    }
+                </p>
+
+                @if (!_accettata)
+                {
+                    <button type="button" class="ring-btn" @onclick="Accetto">ACCETTO</button>
+                    <button type="button" class="ring-btn" @onclick="NonAccetto">NON ACCETTO</button>
+                }
+                else
+                {
+                    <button type="button" class="ring-btn" @onclick="Revoca">REVOCA IL CONSENSO</button>
+                }
+            }
+
+        </div>
+
+    </ChildContent>
+</Pagina>
+
+@code {
+    private bool _pronto;
+    private bool _accettata;
+    private string? _data;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accettata = await Privacy.AccettataAsync();
+        _data = await Privacy.DataAccettazioneAsync();
+        _pronto = true;
+    }
+
+    private async Task Accetto()
+    {
+        await Privacy.AccettaAsync();
+        _accettata = true;
+        await Navigazione.IndietroAsync("/");   // torna alla schermata iniziale, ora sbloccata
+    }
+
+    private async Task NonAccetto()
+    {
+        await Dialoghi.AvvisoAsync("Consenso non dato",
+            "Senza il consenso l'app non può essere usata. Potrai darlo in qualsiasi momento dal pulsante PRIVACY.");
+        await Navigazione.IndietroAsync("/");
+    }
+
+    private async Task Revoca()
+    {
+        var conferma = await Dialoghi.ConfermaAsync("Revoca consenso",
+            "Vuoi revocare il consenso? L'app tornerà bloccata. Per cancellare anche la tua scheda dal database " +
+            "usa prima il pulsante ELIMINA nella tua scheda.",
+            "Revoca", "Annulla");
+        if (!conferma) return;
+
+        await Privacy.RevocaAsync();
+        await Navigazione.IndietroAsync("/");   // la schermata iniziale si ribloccherà
+    }
+}

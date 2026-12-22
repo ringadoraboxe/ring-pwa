@@ -1,0 +1,116 @@
+@page "/nuovo"
+@inject ApiService Api
+@inject DialogService Dialoghi
+@inject StorageService Storage
+@inject ClockService Orologio
+@inject StatoApp Stato
+@inject NavigazioneService Navigazione
+
+<PageTitle>Nuovo Atleta</PageTitle>
+
+<Pagina Titolo="Nuovo Atleta" IndietroA="/">
+    <ChildContent>
+
+        <div class="ring-colonna">
+
+            <FormAtleta Valori="_valori" DateAbilitate="true" />
+
+            <button type="button" class="ring-btn spazio-grande" disabled="@_inCorso" @onclick="Salva">SALVA</button>
+
+            <Caricamento Visibile="_inCorso" />
+
+        </div>
+
+    </ChildContent>
+</Pagina>
+
+@code {
+    private readonly AtletaForm _valori = new();
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Numero già inserito nel popup di "CREA LA TUA SCHEDA" (e risultato non
+        // ancora presente nel database): preimpostato per non doverlo riscrivere.
+        if (Stato.TelefonoPrecompilato is > 0)
+            _valori.Telefono = Stato.TelefonoPrecompilato.Value.ToString();
+
+        // Come i selettori di data delle app MAUI, partono dalla data di oggi.
+        var oggi = await Orologio.OggiAsync();
+        _valori.ScadenzaCertificato = oggi;
+        _valori.ScadenzaAbbonamento = oggi;
+    }
+
+    private async Task Salva()
+    {
+        // Validazione minima: il nome è obbligatorio
+        if (string.IsNullOrWhiteSpace(_valori.Pugile))
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Il nome del pugile è obbligatorio.");
+            return;
+        }
+
+        var telefono = _valori.TelefonoNum;
+        if (telefono <= 0)
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Inserisci un numero di telefono valido.");
+            return;
+        }
+
+        var nuovoAtleta = _valori.ToAtleta();
+
+        _inCorso = true;
+
+        try
+        {
+            // Controllo anti-duplicati: se questo numero di telefono è già
+            // presente nel database, NON si crea una seconda scheda. Si
+            // avvisa la persona e, se nel frattempo ha confermato che è
+            // proprio lei, la si porta direttamente sulla scheda già
+            // esistente (stesso comportamento di "Ho già una scheda").
+            var esistenti = await Api.CercaAtletiPerTelefonoAsync(telefono);
+            if (esistenti.Count > 0)
+            {
+                var esistente = esistenti[0];
+                var conferma = await Dialoghi.ConfermaAsync(
+                    "Numero già registrato",
+                    $"Questo numero di telefono è già associato a una scheda esistente ({esistente.Pugile}).\n\nNon è possibile crearne una seconda.\n\nÈ la tua scheda? Se sì, te la apro subito.",
+                    "Sì, è la mia scheda", "Annulla");
+
+                if (conferma)
+                {
+                    await Storage.SetAsync(Configurazione.ChiaveAtletaId, esistente.Id);
+                    Stato.Atleta = esistente;
+                    Navigazione.Sostituisci("scheda");
+                }
+
+                return;
+            }
+
+            var creato = await Api.CreaAtletaAsync(nuovoAtleta);
+            await Dialoghi.AvvisoAsync("Salvataggio", "SALVATAGGIO AVVENUTO CORRETTAMENTE!");
+
+            if (creato is not null)
+            {
+                // Da questo momento, questo telefono "è" questo atleta: salviamo
+                // il suo id qui e apriamo direttamente la sua scheda, con una freccia
+                // "indietro" per tornare comunque ai pulsanti di scelta.
+                await Storage.SetAsync(Configurazione.ChiaveAtletaId, creato.Id);
+                Stato.Atleta = creato;
+                Navigazione.Sostituisci("scheda");
+            }
+            else
+            {
+                await Navigazione.IndietroAsync("/");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"SALVATAGGIO NON AVVENUTO!\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

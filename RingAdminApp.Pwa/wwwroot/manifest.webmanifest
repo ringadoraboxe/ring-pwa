@@ -1,0 +1,18 @@
+{
+  "name": "Ring Admin - Ringadora Boxe",
+  "short_name": "Ring Admin",
+  "description": "Gestione atleti, abbonamenti e certificati della palestra Ringadora Boxe",
+  "id": "ringadora-gestione",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "it",
+  "background_color": "#FFBE1C",
+  "theme_color": "#171FB0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

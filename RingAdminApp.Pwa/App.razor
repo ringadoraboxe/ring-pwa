@@ -1,0 +1,15 @@
+<Router AppAssembly="typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(RingLayout)" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(RingLayout)">
+            <Pagina Titolo="Ring Admin">
+                <ChildContent>
+                    <p>Pagina non trovata.</p>
+                    <a class="ring-btn" href="">TORNA ALL'INIZIO</a>
+                </ChildContent>
+            </Pagina>
+        </LayoutView>
+    </NotFound>
+</Router>

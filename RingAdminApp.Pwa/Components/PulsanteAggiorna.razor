@@ -1,0 +1,14 @@
+@* Pulsante "ricarica" nella barra blu: sostituisce il "tira giù per aggiornare" delle app MAUI
+   (che sull'iPhone installato dal browser non esiste). *@
+
+<button type="button" class="ring-header-pulsante" aria-label="Aggiorna" disabled="@Disabilitato" @onclick="AlClick">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+</button>
+
+@code {
+    [Parameter] public EventCallback AlClick { get; set; }
+    [Parameter] public bool Disabilitato { get; set; }
+}

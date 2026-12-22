@@ -1,0 +1,63 @@
+@page "/agonisti"
+@inject ApiService Api
+@inject DialogService Dialoghi
+
+<PageTitle>Agonisti</PageTitle>
+
+<Pagina Titolo="Agonisti">
+    <Destra>
+        <PulsanteAggiorna AlClick="Carica" Disabilitato="_inCorso" />
+    </Destra>
+    <ChildContent>
+        @if (_agonisti is null)
+        {
+            <Caricamento Visibile="true" />
+        }
+        else if (_agonisti.Count == 0)
+        {
+            <p class="ring-vuoto">Nessun pugile agonista registrato.</p>
+        }
+        else
+        {
+            <div class="ring-elenco">
+                @foreach (var atleta in _agonisti)
+                {
+                    <div class="ring-riga trasparente">
+                        <div>
+                            <div class="ring-riga-nome">@atleta.Pugile</div>
+                            <div class="ring-riga-dettaglio">Peso: @AtletaForm.FormattaPeso(atleta.Peso) kg &nbsp;•&nbsp; N° match: @atleta.NumeroMatch</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Piede>
+        <BarraTab Indice="2" />
+    </Piede>
+</Pagina>
+
+@code {
+    private List<Atleta>? _agonisti;
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync() => await Carica();
+
+    private async Task Carica()
+    {
+        _inCorso = true;
+        try
+        {
+            _agonisti = await Api.GetAgonistiAsync();
+        }
+        catch (Exception ex)
+        {
+            _agonisti ??= new List<Atleta>();
+            await Dialoghi.AvvisoAsync("Errore", $"Impossibile caricare i dati.\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

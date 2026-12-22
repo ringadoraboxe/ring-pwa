@@ -1,0 +1,96 @@
+@page "/atleti"
+@inject ApiService Api
+@inject ClockService Orologio
+@inject DialogService Dialoghi
+@inject StatoApp Stato
+@inject NavigazioneService Navigazione
+
+<PageTitle>Atleti</PageTitle>
+
+<Pagina Titolo="Atleti">
+    <Destra>
+        @* Di fianco al titolo "Atleti": conteggio degli iscritti con abbonamento attivo
+           (non scaduto), per capire al volo quanti vengono davvero in palestra. *@
+        <span class="ring-attivi-testo">UTENTI ATTIVI</span>
+        <span class="ring-attivi-badge">@_attivi</span>
+        <PulsanteAggiorna AlClick="() => Carica(_ricerca)" Disabilitato="_inCorso" />
+    </Destra>
+    <ChildContent>
+
+        <form class="ring-ricerca" @onsubmit="Cerca" @onsubmit:preventDefault>
+            <input class="ring-campo" type="search" enterkeyhint="search" placeholder="Cerca per nome..."
+                   autocomplete="off" @bind="_ricerca" @bind:event="oninput" />
+        </form>
+
+        <button type="button" class="ring-btn distanziato" @onclick="Nuovo">+ NUOVO ATLETA</button>
+
+        @if (_atleti is null)
+        {
+            <Caricamento Visibile="true" />
+        }
+        else
+        {
+            <div class="ring-elenco">
+                @foreach (var atleta in _atleti)
+                {
+                    var scelto = atleta;
+                    <button type="button" class="ring-riga" @onclick="() => Modifica(scelto)">
+                        <span>
+                            <span class="ring-riga-nome">@atleta.Pugile</span>
+                            <span class="ring-riga-dettaglio blocco">@atleta.TipoAbbonamento</span>
+                        </span>
+                        <span class="ring-freccia" aria-hidden="true">›</span>
+                    </button>
+                }
+            </div>
+        }
+
+    </ChildContent>
+    <Piede>
+        <BarraTab Indice="3" />
+    </Piede>
+</Pagina>
+
+@code {
+    private List<Atleta>? _atleti;
+    private string _ricerca = "";
+    private int _attivi;
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync() => await Carica(null);
+
+    private async Task Cerca() => await Carica(_ricerca);
+
+    private async Task Carica(string? nome)
+    {
+        _inCorso = true;
+        try
+        {
+            var atleti = await Api.GetAtletiAsync(nome);
+            _atleti = atleti;
+
+            // "Attivo" = abbonamento con data di scadenza impostata e non ancora
+            // passata (oggi compreso). Chi non ha una data di scadenza impostata
+            // non viene contato come attivo.
+            var oggi = await Orologio.OggiAsync();
+            _attivi = atleti.Count(a => a.DataScadenzaAbb.HasValue && a.DataScadenzaAbb.Value.Date >= oggi);
+        }
+        catch (Exception ex)
+        {
+            _atleti ??= new List<Atleta>();
+            await Dialoghi.AvvisoAsync("Errore", $"Impossibile contattare il server.\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+
+    private void Nuovo() => Navigazione.Apri("atleti/nuovo");
+
+    private void Modifica(Atleta atleta)
+    {
+        Stato.Atleta = atleta;
+        Navigazione.Apri("atleti/modifica");
+    }
+}

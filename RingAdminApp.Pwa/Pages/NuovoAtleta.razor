@@ -1,0 +1,64 @@
+@page "/atleti/nuovo"
+@inject ApiService Api
+@inject DialogService Dialoghi
+@inject ClockService Orologio
+@inject NavigazioneService Navigazione
+
+<PageTitle>Nuovo Atleta</PageTitle>
+
+<Pagina Titolo="Nuovo Atleta" IndietroA="/atleti">
+    <ChildContent>
+
+        <div class="ring-colonna">
+
+            <FormAtleta Valori="_valori" DateAbilitate="true" SegnapostoAbbonamento="Tipo abbonamento" />
+
+            <button type="button" class="ring-btn spazio-grande" disabled="@_inCorso" @onclick="Salva">SALVA</button>
+
+            <Caricamento Visibile="_inCorso" />
+
+        </div>
+
+    </ChildContent>
+</Pagina>
+
+@code {
+    private readonly AtletaForm _valori = new();
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Come i selettori di data dell'app MAUI, partono dalla data di oggi.
+        var oggi = await Orologio.OggiAsync();
+        _valori.ScadenzaCertificato = oggi;
+        _valori.ScadenzaAbbonamento = oggi;
+    }
+
+    private async Task Salva()
+    {
+        if (string.IsNullOrWhiteSpace(_valori.Pugile))
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Il nome del pugile è obbligatorio.");
+            return;
+        }
+
+        var nuovoAtleta = _valori.ToAtleta();
+
+        _inCorso = true;
+
+        try
+        {
+            await Api.CreaAtletaAsync(nuovoAtleta);
+            await Dialoghi.AvvisoAsync("Salvataggio", "SALVATAGGIO AVVENUTO CORRETTAMENTE!");
+            await Navigazione.IndietroAsync("atleti");
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"SALVATAGGIO NON AVVENUTO!\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

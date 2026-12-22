@@ -1,0 +1,182 @@
+@page "/"
+@inject ApiService Api
+@inject PrivacyService Privacy
+@inject DialogService Dialoghi
+@inject StorageService Storage
+@inject StatoApp Stato
+@inject NavigazioneService Navigazione
+
+<PageTitle>Ring</PageTitle>
+
+<Pagina Titolo="Ring">
+    <ChildContent>
+
+        <div class="ring-colonna centro">
+
+            <p class="ring-intestazione">RINGADORA BOXE</p>
+
+            <p>Per iniziare, crea la tua scheda oppure, se ti eri già iscritto su un altro telefono, ritrovala con il tuo numero.</p>
+
+            @if (_pronto && !_sbloccata)
+            {
+                <p class="ring-avviso-privacy">Per usare l'app devi prima leggere e accettare l'informativa privacy: premi il pulsante PRIVACY.</p>
+            }
+
+            <button type="button" class="ring-btn" @onclick="ApriPrivacy">PRIVACY</button>
+
+            <button type="button" class="ring-btn distanziato" disabled="@(!Abilitati)" @onclick="CreaScheda">CREA LA TUA SCHEDA</button>
+
+            <button type="button" class="ring-btn" disabled="@(!Abilitati)" @onclick="RitrovaScheda">HO GIÀ UNA SCHEDA</button>
+
+            <p class="ring-sottotitolo">MODULI DA SCARICARE</p>
+
+            @* I moduli PDF si aprono nel visualizzatore del telefono: da lì la persona può
+               salvarli, condividerli o stamparli con i pulsanti del visualizzatore stesso. *@
+            <a class="ring-btn @(Abilitati ? "" : "disabilitato")" href="@Configurazione.UrlModuloAmatore"
+               target="_blank" rel="noopener" aria-disabled="@(Abilitati ? "false" : "true")"
+               @onclick:preventDefault="@(!Abilitati)">ATLETA AMATORE</a>
+
+            <a class="ring-btn @(Abilitati ? "" : "disabilitato")" href="@Configurazione.UrlModuloGiovanile"
+               target="_blank" rel="noopener" aria-disabled="@(Abilitati ? "false" : "true")"
+               @onclick:preventDefault="@(!Abilitati)">ATLETA GIOVANILE</a>
+
+            <a class="ring-btn @(Abilitati ? "" : "disabilitato")" href="@Configurazione.UrlModuloOlimpico"
+               target="_blank" rel="noopener" aria-disabled="@(Abilitati ? "false" : "true")"
+               @onclick:preventDefault="@(!Abilitati)">ATLETA PUGILATO OLIMPICO</a>
+
+            <Caricamento Visibile="_inCorso" />
+
+            <InstallaApp />
+
+        </div>
+
+    </ChildContent>
+
+    <Piede>
+        @* Fascia "STAY TUNED" fissa in basso, con i soli loghi (senza indirizzi visibili)
+           verso sito, Instagram e Facebook. Senza consenso privacy resta disattivata. *@
+        <div class="ring-social @(_sbloccata ? "" : "bloccata")">
+            <p class="ring-social-titolo">STAY TUNED</p>
+            <div class="ring-social-logo">
+                <a href="@Configurazione.UrlSito" target="_blank" rel="noopener" aria-label="Sito web">
+                    <img src="img/logo_ringadora.png" alt="" class="logo-sito" />
+                </a>
+                <a href="@Configurazione.UrlInstagram" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="img/instagram.png" alt="" />
+                </a>
+                <a href="@Configurazione.UrlFacebook" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="img/facebook.png" alt="" />
+                </a>
+            </div>
+        </div>
+    </Piede>
+</Pagina>
+
+@code {
+    private bool _pronto;
+    private bool _sbloccata;
+    private bool _inCorso;
+
+    /// <summary>Senza consenso privacy tutti i pulsanti, tranne PRIVACY (e i collegamenti
+    /// della fascia in basso), sono disattivati. Durante un caricamento restano fermi.</summary>
+    private bool Abilitati => _sbloccata && !_inCorso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sbloccata = await Privacy.AccettataAsync();
+        _pronto = true;
+
+        // Prima apertura (o consenso mai dato): mostra subito l'informativa.
+        if (!_sbloccata && !Stato.PrivacyProposta)
+        {
+            Stato.PrivacyProposta = true;
+            Navigazione.Apri("privacy");
+        }
+    }
+
+    private void ApriPrivacy() => Navigazione.Apri("privacy");
+
+    private void RitrovaScheda() => Navigazione.Apri("recupera");
+
+    /// <summary>
+    /// CREA LA TUA SCHEDA: prima si chiede il numero di telefono con un
+    /// popup, per controllare se esiste già una scheda con quel numero.
+    /// - numero già presente  -> avviso "Numero già registrato" e, se la
+    ///   persona conferma che è lei, si apre la scheda esistente (nessun
+    ///   duplicato possibile);
+    /// - numero non presente  -> si passa alla pagina di inserimento dati,
+    ///   con il numero già compilato.
+    /// </summary>
+    private async Task CreaScheda()
+    {
+        var testo = await Dialoghi.TestoAsync(
+            "Crea la tua scheda",
+            "Prima di iniziare, scrivi il tuo numero di telefono: controllo se hai già una scheda.",
+            accetta: "Continua",
+            annulla: "Annulla",
+            segnaposto: "Es. 3331234567",
+            lunghezzaMax: 20,
+            inputMode: "tel");
+
+        if (testo is null) return; // ha premuto Annulla
+
+        // Teniamo solo le cifre (così "333 123 4567" diventa 3331234567, come
+        // viene salvato nel database).
+        if (!AtletaForm.SoloCifre(testo, out var telefono) || telefono <= 0)
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Inserisci un numero di telefono valido.");
+            return;
+        }
+
+        _inCorso = true;
+
+        try
+        {
+            var esistenti = await Api.CercaAtletiPerTelefonoAsync(telefono);
+
+            if (esistenti.Count == 0)
+            {
+                Stato.TelefonoPrecompilato = telefono;
+                Navigazione.Apri("nuovo");
+                return;
+            }
+
+            // Numero già presente. Di norma c'è una sola scheda; se per
+            // vecchi doppioni ce ne fosse più di una, la persona sceglie.
+            Atleta esistente;
+            if (esistenti.Count == 1)
+            {
+                esistente = esistenti[0];
+            }
+            else
+            {
+                var voci = esistenti
+                    .Select((a, i) => $"{i + 1}. {a.Pugile}, età {a.Eta}")
+                    .ToList();
+                var indice = await Dialoghi.SceltaAsync("Quale scheda è la tua?", "Annulla", voci);
+                if (indice < 0) return;
+                esistente = esistenti[indice];
+            }
+
+            var conferma = await Dialoghi.ConfermaAsync(
+                "Numero già registrato",
+                $"Questo numero di telefono è già associato a una scheda esistente ({esistente.Pugile}).\n\nNon è possibile crearne una seconda.\n\nÈ la tua scheda? Se sì, te la apro subito.",
+                "Sì, è la mia scheda", "Annulla");
+
+            if (conferma)
+            {
+                await Storage.SetAsync(Configurazione.ChiaveAtletaId, esistente.Id);
+                Stato.Atleta = esistente;
+                Navigazione.Apri("scheda");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"Controllo del numero non riuscito.\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

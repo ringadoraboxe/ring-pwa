@@ -1,0 +1,109 @@
+@implements IDisposable
+@inject DialogService Dialoghi
+
+@* Mostra le finestre richieste da DialogService (avvisi, domande, richieste di testo, scelte). *@
+
+@if (Dialoghi.Corrente is { } d)
+{
+    <div class="dlg-sfondo">
+        <div class="dlg-scheda" role="dialog" aria-modal="true" aria-label="@d.Titolo">
+
+            <h2 class="dlg-titolo">@d.Titolo</h2>
+
+            @if (!string.IsNullOrEmpty(d.Messaggio))
+            {
+                <p class="dlg-messaggio">@d.Messaggio</p>
+            }
+
+            @switch (d.Tipo)
+            {
+                case TipoDialogo.Avviso:
+                    <div class="dlg-pulsanti">
+                        <button type="button" class="dlg-pulsante" @onclick="() => Dialoghi.Completa(true)">@d.Accetta</button>
+                    </div>
+                    break;
+
+                case TipoDialogo.Conferma:
+                    <div class="dlg-pulsanti">
+                        <button type="button" class="dlg-pulsante secondario" @onclick="() => Dialoghi.Completa(false)">@d.Annulla</button>
+                        <button type="button" class="dlg-pulsante" @onclick="() => Dialoghi.Completa(true)">@d.Accetta</button>
+                    </div>
+                    break;
+
+                case TipoDialogo.Testo:
+                    <form @onsubmit="ConfermaTesto" @onsubmit:preventDefault>
+                        <input @ref="_campo"
+                               class="ring-campo"
+                               type="text"
+                               inputmode="@d.InputMode"
+                               maxlength="@d.LunghezzaMax"
+                               placeholder="@d.Segnaposto"
+                               autocomplete="off"
+                               @bind="_testo"
+                               @bind:event="oninput" />
+                        <div class="dlg-pulsanti">
+                            <button type="button" class="dlg-pulsante secondario" @onclick="() => Dialoghi.Completa(null)">@d.Annulla</button>
+                            <button type="submit" class="dlg-pulsante">@d.Accetta</button>
+                        </div>
+                    </form>
+                    break;
+
+                case TipoDialogo.Scelta:
+                    <div class="dlg-elenco">
+                        @for (var i = 0; i < d.Voci.Count; i++)
+                        {
+                            var indice = i;
+                            <button type="button" class="dlg-voce" @onclick="() => Dialoghi.Completa(indice)">@d.Voci[i]</button>
+                        }
+                    </div>
+                    <div class="dlg-pulsanti">
+                        <button type="button" class="dlg-pulsante secondario" @onclick="() => Dialoghi.Completa(-1)">@d.Annulla</button>
+                    </div>
+                    break;
+            }
+
+        </div>
+    </div>
+}
+
+@code {
+    private ElementReference _campo;
+    private string _testo = "";
+    private RichiestaDialogo? _vista;
+    private bool _daFocalizzare;
+
+    protected override void OnInitialized()
+    {
+        Dialoghi.Cambiato += AlCambio;
+    }
+
+    private void AlCambio()
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (!ReferenceEquals(_vista, Dialoghi.Corrente))
+            {
+                _vista = Dialoghi.Corrente;
+                _testo = "";
+                _daFocalizzare = _vista?.Tipo == TipoDialogo.Testo;
+            }
+            StateHasChanged();
+        });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_daFocalizzare)
+        {
+            _daFocalizzare = false;
+            try { await _campo.FocusAsync(); } catch (Exception) { /* non è un problema se non si riesce */ }
+        }
+    }
+
+    private void ConfermaTesto() => Dialoghi.Completa(_testo);
+
+    public void Dispose()
+    {
+        Dialoghi.Cambiato -= AlCambio;
+    }
+}

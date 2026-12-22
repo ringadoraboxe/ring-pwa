@@ -1,0 +1,56 @@
+@* Struttura comune di ogni schermata: barra blu in alto (titolo + freccia
+   indietro), contenuto scorrevole e, se serve, una fascia fissa in basso
+   (fascia "STAY TUNED" nell'app atleti, barra schede nell'app gestore). *@
+
+<div class="ring-pagina">
+
+    <header class="ring-header">
+        @if (IndietroA is not null)
+        {
+            <button type="button" class="ring-indietro" aria-label="Indietro" @onclick="Indietro">
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                    <path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        }
+
+        <h1 class="ring-titolo">@Titolo</h1>
+
+        @if (Destra is not null)
+        {
+            <div class="ring-header-destra">@Destra</div>
+        }
+    </header>
+
+    <main class="ring-contenuto">
+        @ChildContent
+    </main>
+
+    @if (Piede is not null)
+    {
+        <footer class="ring-piede">
+            @Piede
+        </footer>
+    }
+
+</div>
+
+@code {
+    [Inject] private NavigazioneService Navigazione { get; set; } = default!;
+
+    [Parameter] public string Titolo { get; set; } = "";
+
+    /// <summary>Percorso a cui tornare con la freccia indietro (usato solo se non c'è
+    /// una pagina precedente). Se null la freccia non viene mostrata.</summary>
+    [Parameter] public string? IndietroA { get; set; }
+
+    /// <summary>Contenuto a destra nella barra blu (es. pulsante aggiorna).</summary>
+    [Parameter] public RenderFragment? Destra { get; set; }
+
+    /// <summary>Fascia fissa in fondo alla schermata.</summary>
+    [Parameter] public RenderFragment? Piede { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task Indietro() => Navigazione.IndietroAsync(IndietroA ?? "");
+}

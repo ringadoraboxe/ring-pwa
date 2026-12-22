@@ -1,0 +1,67 @@
+@* Campi della scheda atleta, uguali in tutte le schermate (nuova scheda, la mia
+   scheda, nuovo/modifica atleta dell'app gestore). I pulsanti li mette la pagina. *@
+
+<label class="ring-etichetta">NOME PUGILE</label>
+<input class="ring-campo" type="text" autocapitalize="words" placeholder="Nome e cognome"
+       @bind="Valori.Pugile" @bind:event="oninput" />
+
+<label class="ring-etichetta">ETÀ</label>
+<input class="ring-campo" type="text" inputmode="numeric" placeholder="0"
+       @bind="Valori.Eta" @bind:event="oninput" />
+
+<label class="ring-etichetta">NUMERO TELEFONO</label>
+<input class="ring-campo" type="tel" placeholder="0"
+       @bind="Valori.Telefono" @bind:event="oninput" />
+
+<label class="ring-etichetta">NUMERO TESSERA SOCIO</label>
+<input class="ring-campo" type="text" placeholder="Numero tessera"
+       @bind="Valori.TesseraSocio" @bind:event="oninput" />
+
+<label class="ring-etichetta">TIPO CORSO</label>
+<select class="ring-campo" @bind="Valori.TipoCorso">
+    <option value="">Scegli il corso</option>
+    @foreach (var corso in AtletaForm.Corsi)
+    {
+        <option value="@corso">@corso</option>
+    }
+</select>
+
+<label class="ring-etichetta">NUMERO MATCH</label>
+<input class="ring-campo" type="text" placeholder="0"
+       @bind="Valori.NumeroMatch" @bind:event="oninput" />
+
+<label class="ring-etichetta">SCADENZA CERTIFICATO SALUTE</label>
+@* Nell'app atleti è modificabile solo alla creazione della scheda: da lì in poi
+   solo il gestore può cambiare questa data. Resta visibile ma disattivata. *@
+<input class="ring-campo" type="date" disabled="@(!DateAbilitate)"
+       @bind="Valori.ScadenzaCertificato" />
+
+<label class="ring-etichetta">PESO (kg)</label>
+<input class="ring-campo" type="text" inputmode="decimal" placeholder="0"
+       @bind="Valori.Peso" @bind:event="oninput" />
+
+<label class="ring-etichetta">ABBONAMENTO</label>
+<input class="ring-campo" type="text" placeholder="@SegnapostoAbbonamento"
+       @bind="Valori.Abbonamento" @bind:event="oninput" />
+
+<label class="ring-etichetta">SCADENZA ABBONAMENTO</label>
+<input class="ring-campo" type="date" disabled="@(!DateAbilitate)"
+       @bind="Valori.ScadenzaAbbonamento" />
+
+<label class="ring-etichetta">AGONISTA</label>
+<select class="ring-campo" @bind="Valori.Agonista">
+    <option value=""></option>
+    @foreach (var voce in AtletaForm.SiNo)
+    {
+        <option value="@voce">@voce</option>
+    }
+</select>
+
+@code {
+    [Parameter, EditorRequired] public AtletaForm Valori { get; set; } = default!;
+
+    /// <summary>False = le due date di scadenza sono visibili ma non modificabili.</summary>
+    [Parameter] public bool DateAbilitate { get; set; } = true;
+
+    [Parameter] public string SegnapostoAbbonamento { get; set; } = "Tipo abbonamento Es. Annuale, Mensile, Trimestrale...";
+}

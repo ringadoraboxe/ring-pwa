@@ -1,0 +1,107 @@
+@page "/recupera"
+@inject ApiService Api
+@inject DialogService Dialoghi
+@inject StorageService Storage
+@inject StatoApp Stato
+@inject NavigazioneService Navigazione
+
+<PageTitle>Ritrova la tua scheda</PageTitle>
+
+<Pagina Titolo="Ritrova la tua scheda" IndietroA="/">
+    <ChildContent>
+
+        <div class="ring-colonna">
+
+            <p>Inserisci lo stesso numero di telefono che avevi usato quando ti sei iscritto.</p>
+
+            <label class="ring-etichetta">NUMERO TELEFONO</label>
+            <input class="ring-campo" type="tel" placeholder="Es. 3331234567"
+                   @bind="_telefono" @bind:event="oninput" />
+
+            <button type="button" class="ring-btn distanziato" disabled="@_inCorso" @onclick="Cerca">CERCA LA MIA SCHEDA</button>
+
+            <Caricamento Visibile="_inCorso" />
+
+            @if (_risultati is { Count: > 1 })
+            {
+                <p class="distanziato">Ho trovato più schede con questo numero: tocca la tua.</p>
+
+                <div class="ring-elenco">
+                    @foreach (var atleta in _risultati)
+                    {
+                        var scelto = atleta;
+                        <button type="button" class="ring-riga" @onclick="() => ConfermaESeleziona(scelto)">
+                            <span class="ring-riga-nome">@atleta.Pugile</span>
+                            <span class="ring-riga-dettaglio">Età @atleta.Eta</span>
+                        </button>
+                    }
+                </div>
+            }
+
+        </div>
+
+    </ChildContent>
+</Pagina>
+
+@code {
+    private string _telefono = "";
+    private bool _inCorso;
+    private List<Atleta>? _risultati;
+
+    private async Task Cerca()
+    {
+        if (!AtletaForm.SoloCifre(_telefono, out var telefono) || telefono <= 0)
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Inserisci un numero di telefono valido.");
+            return;
+        }
+
+        _inCorso = true;
+        _risultati = null;
+
+        try
+        {
+            var risultati = await Api.CercaAtletiPerTelefonoAsync(telefono);
+
+            if (risultati.Count == 0)
+            {
+                await Dialoghi.AvvisoAsync(
+                    "Nessuna scheda trovata",
+                    "Non ho trovato nessuna scheda con questo numero di telefono. Controlla di averlo scritto esattamente come in fase di iscrizione, oppure torna indietro e registrati come nuovo atleta.");
+            }
+            else if (risultati.Count == 1)
+            {
+                await ConfermaESeleziona(risultati[0]);
+            }
+            else
+            {
+                // Numero condiviso da più schede (raro, ma possibile): la
+                // persona sceglie la propria toccandola nell'elenco.
+                _risultati = risultati;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"Ricerca non riuscita.\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+
+    private async Task ConfermaESeleziona(Atleta atleta)
+    {
+        var conferma = await Dialoghi.ConfermaAsync(
+            "Sei tu?",
+            $"{atleta.Pugile}, età {atleta.Eta}.\n\nÈ la tua scheda?",
+            "Sì, sono io", "No");
+
+        if (!conferma) return;
+
+        await Storage.SetAsync(Configurazione.ChiaveAtletaId, atleta.Id);
+        Stato.Atleta = atleta;
+        // Si sostituisce questa pagina: "indietro" dalla scheda torna ai due pulsanti di scelta.
+        Navigazione.Sostituisci("scheda");
+    }
+}

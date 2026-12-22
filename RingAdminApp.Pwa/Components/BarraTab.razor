@@ -1,0 +1,42 @@
+@inject NavigazioneService Navigazione
+
+@*
+    Barra delle 4 schede in basso (Certificati / Abbonamenti / Agonisti / Atleti):
+    cerchio giallo "acceso" dietro l'icona della scheda attiva, icona/etichetta più
+    sbiadite sulle altre, come nella presentazione. Ogni pagina indica con
+    "Indice" (0-3) quale scheda è quella attiva.
+*@
+
+<nav class="ring-tab">
+    @for (var i = 0; i < _voci.Length; i++)
+    {
+        var indice = i;
+        var voce = _voci[i];
+        <button type="button" class="ring-tab-voce @(indice == Indice ? "attiva" : "")" @onclick="() => Vai(indice)">
+            <span class="ring-tab-cerchio"><span class="ring-tab-icona">@voce.Icona</span></span>
+            <span class="ring-tab-testo">@voce.Testo</span>
+        </button>
+    }
+</nav>
+
+@code {
+    private static readonly (string Icona, string Testo, string Percorso)[] _voci =
+    {
+        ("📄", "Certificati", ""),
+        ("📅", "Abbonamenti", "abbonamenti"),
+        ("🥊", "Agonisti", "agonisti"),
+        ("👥", "Atleti", "atleti"),
+    };
+
+    /// <summary>Scheda attiva in questa pagina (0=Certificati, 1=Abbonamenti, 2=Agonisti, 3=Atleti).</summary>
+    [Parameter] public int Indice { get; set; }
+
+    private void Vai(int indice)
+    {
+        if (indice == Indice) return; // già su questa scheda, non fare nulla
+
+        // Si sostituisce la pagina (non si aggiunge alla cronologia): cambiare scheda
+        // non deve riempire la cronologia, come una normale barra di schede.
+        Navigazione.Sostituisci(_voci[indice].Percorso);
+    }
+}

@@ -1,0 +1,9 @@
+@* Rotellina di caricamento (equivale all'ActivityIndicator). *@
+@if (Visibile)
+{
+    <div class="ring-spinner" role="status" aria-label="Caricamento in corso"></div>
+}
+
+@code {
+    [Parameter] public bool Visibile { get; set; }
+}

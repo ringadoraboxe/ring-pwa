@@ -1,0 +1,108 @@
+@page "/atleti/modifica"
+@inject ApiService Api
+@inject DialogService Dialoghi
+@inject ClockService Orologio
+@inject StatoApp Stato
+@inject NavigazioneService Navigazione
+
+<PageTitle>Modifica Atleta</PageTitle>
+
+<Pagina Titolo="Modifica Atleta" IndietroA="/atleti">
+    <ChildContent>
+
+        @if (_valori is not null)
+        {
+            <div class="ring-colonna">
+
+                <FormAtleta Valori="_valori" DateAbilitate="true" SegnapostoAbbonamento="Tipo abbonamento" />
+
+                <button type="button" class="ring-btn spazio-grande" disabled="@_inCorso" @onclick="Salva">SALVA MODIFICHE</button>
+
+                <button type="button" class="ring-btn pericolo" disabled="@_inCorso" @onclick="Elimina">ELIMINA ATLETA</button>
+
+                <Caricamento Visibile="_inCorso" />
+
+            </div>
+        }
+
+    </ChildContent>
+</Pagina>
+
+@code {
+    private Atleta? _atleta;
+    private AtletaForm? _valori;
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // L'atleta aperto vive solo in memoria: se la pagina viene ricaricata
+        // si torna all'elenco.
+        _atleta = Stato.Atleta;
+        if (_atleta is null)
+        {
+            Navigazione.Sostituisci("atleti");
+            return;
+        }
+
+        _valori = AtletaForm.Da(_atleta, await Orologio.OggiAsync());
+    }
+
+    private async Task Salva()
+    {
+        if (_atleta is null || _valori is null) return;
+
+        if (string.IsNullOrWhiteSpace(_valori.Pugile))
+        {
+            await Dialoghi.AvvisoAsync("Attenzione", "Il nome del pugile è obbligatorio.");
+            return;
+        }
+
+        var datiAggiornati = _valori.ToAtleta(_atleta.TipoCorso);
+
+        _inCorso = true;
+
+        try
+        {
+            await Api.AggiornaAtletaAsync(_atleta.Id, datiAggiornati);
+            await Dialoghi.AvvisoAsync("Salvataggio", "MODIFICHE SALVATE CORRETTAMENTE!");
+            await Navigazione.IndietroAsync("atleti");
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"SALVATAGGIO NON AVVENUTO!\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+
+    private async Task Elimina()
+    {
+        if (_atleta is null) return;
+
+        var conferma = await Dialoghi.ConfermaAsync(
+            "Conferma eliminazione",
+            $"Vuoi eliminare definitivamente \"{_atleta.Pugile}\"?",
+            "Elimina", "Annulla");
+
+        if (!conferma) return;
+
+        _inCorso = true;
+
+        try
+        {
+            await Api.EliminaAtletaAsync(_atleta.Id);
+            await Dialoghi.AvvisoAsync("Eliminazione", "ATLETA ELIMINATO CORRETTAMENTE.");
+            await Navigazione.IndietroAsync("atleti");
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.AvvisoAsync("Errore", $"ELIMINAZIONE NON RIUSCITA!\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

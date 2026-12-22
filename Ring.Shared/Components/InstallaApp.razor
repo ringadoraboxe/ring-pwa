@@ -1,0 +1,76 @@
+@implements IDisposable
+@inject IJSRuntime Js
+@inject StorageService Storage
+
+@* Suggerimento per installare l'app sul telefono:
+   - Android/Chrome: pulsante "INSTALLA L'APP" (appare quando il browser la rende installabile);
+   - iPhone/iPad: istruzioni (Condividi > Aggiungi alla schermata Home), perché Apple non
+     permette un pulsante automatico;
+   - già installata (aperta dall'icona): non compare nulla. *@
+
+@if (!_nascosto && (_stato == "installabile" || _stato == "ios"))
+{
+    <div class="ring-installa">
+        <button type="button" class="ring-installa-chiudi" aria-label="Nascondi" @onclick="Nascondi">✕</button>
+
+        @if (_stato == "installabile")
+        {
+            <p class="ring-installa-testo"><strong>Installa l'app sul telefono</strong><br />
+                Avrai l'icona nella schermata Home, come una normale app.</p>
+            <button type="button" class="ring-btn" @onclick="Installa">INSTALLA L'APP</button>
+        }
+        else
+        {
+            <p class="ring-installa-testo"><strong>Installa l'app sull'iPhone</strong><br />
+                Tocca il pulsante <strong>Condividi</strong> (il quadrato con la freccia in su, in basso o in alto
+                nel browser) e poi <strong>«Aggiungi alla schermata Home»</strong>.</p>
+        }
+    </div>
+}
+
+@code {
+    private const string ChiaveNascondi = "ring_installa_nascondi";
+
+    private string _stato = "";
+    private bool _nascosto = true;
+    private bool _eliminato;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _nascosto = await Storage.GetAsync(ChiaveNascondi) == "1";
+        _stato = await LeggiStatoAsync();
+        StateHasChanged();
+
+        // Su Android il browser può segnalare "installabile" qualche istante dopo l'apertura.
+        if (_stato == "")
+        {
+            await Task.Delay(2500);
+            if (_eliminato) return;
+            _stato = await LeggiStatoAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task<string> LeggiStatoAsync()
+    {
+        try { return await Js.InvokeAsync<string>("ring.statoInstallazione"); }
+        catch (Exception) { return ""; }
+    }
+
+    private async Task Installa()
+    {
+        try { await Js.InvokeVoidAsync("ring.installa"); }
+        catch (Exception) { /* ignorato: la persona può installare dal menu del browser */ }
+        _stato = await LeggiStatoAsync();
+    }
+
+    private async Task Nascondi()
+    {
+        _nascosto = true;
+        await Storage.SetAsync(ChiaveNascondi, "1");
+    }
+
+    public void Dispose() => _eliminato = true;
+}

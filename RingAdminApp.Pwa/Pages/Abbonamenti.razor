@@ -1,0 +1,43 @@
+@page "/abbonamenti"
+@inject ApiService Api
+@inject ClockService Orologio
+@inject DialogService Dialoghi
+
+<PageTitle>Abbonamenti</PageTitle>
+
+<Pagina Titolo="Abbonamenti">
+    <Destra>
+        <PulsanteAggiorna AlClick="Carica" Disabilitato="_inCorso" />
+    </Destra>
+    <ChildContent>
+        <ListaScadenze Righe="_righe" TestoVuoto="Nessun abbonamento registrato." />
+    </ChildContent>
+    <Piede>
+        <BarraTab Indice="1" />
+    </Piede>
+</Pagina>
+
+@code {
+    private List<RigaScadenza>? _righe;
+    private bool _inCorso;
+
+    protected override async Task OnInitializedAsync() => await Carica();
+
+    private async Task Carica()
+    {
+        _inCorso = true;
+        try
+        {
+            _righe = await Api.GetAbbonamentiInScadenzaAsync(await Orologio.OggiAsync());
+        }
+        catch (Exception ex)
+        {
+            _righe ??= new List<RigaScadenza>();
+            await Dialoghi.AvvisoAsync("Errore", $"Impossibile caricare i dati.\n\nDettaglio: {ex.Message}");
+        }
+        finally
+        {
+            _inCorso = false;
+        }
+    }
+}

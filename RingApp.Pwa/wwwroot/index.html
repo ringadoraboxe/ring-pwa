@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ring</title>
+    <!-- NON modificare a mano per la pubblicazione: lo cambia da solo il workflow GitHub
+         (su GitHub Pages l'indirizzo è /nome-repository/, non /). -->
+    <base href="/" />
+
+    <meta name="theme-color" content="#171FB0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ring" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="stylesheet" href="css/ring.css" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="ring-avvio">
+            <img src="img/logo_ringadora.png" alt="Ringadora Boxe" />
+            <div>Caricamento…</div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Si è verificato un errore.
+        <a href="" class="reload">Ricarica</a>
+        <a class="dismiss">✕</a>
+    </div>
+
+    <script src="js/ring.js"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script>
+        // Funzionamento "da app": l'app si avvia più in fretta e si apre anche senza rete
+        // (i dati però richiedono sempre internet).
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI).href, { updateViaCache: 'none' });
+        }
+    </script>
+</body>
+
+</html>

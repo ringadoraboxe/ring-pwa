@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- App GESTORE (PWA installabile su iPhone e Android). Sostituisce RingAdminApp (.NET MAUI). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RingAdminApp.Pwa</RootNamespace>
+    <AssemblyName>RingAdminApp.Pwa</AssemblyName>
+
+    <!-- Data, numeri e fuso orario sono gestiti dal codice (formati fissi): si
+         può quindi togliere la parte "internazionale" del browser, che pesa
+         diversi MB e rallenterebbe il primo avvio. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- Elenco dei file per il funzionamento "offline" (service worker). -->
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ring.Shared\Ring.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+
+</Project>

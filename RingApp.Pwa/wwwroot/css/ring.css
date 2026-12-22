@@ -1,0 +1,369 @@
+/* ============================================================
+   Aspetto dell'app Ring: colori ufficiali Ringadora Boxe (estratti dal logo).
+   Per un'altra palestra bastano i colori qui sotto (e il logo in /img e le icone).
+   ============================================================ */
+:root {
+    --ring-giallo: #FFBE1C;
+    --ring-giallo-chiaro: #FFE29B;
+    --ring-blu: #171FB0;
+    --ring-blu-scuro: #101475;
+    --ring-bianco: #FFFFFF;
+    --ring-errore: #B00020;
+    --ring-pericolo: #C0392B;
+    --ring-testo-tab-spento: #B7BBEF;
+
+    --sicuro-alto: env(safe-area-inset-top, 0px);
+    --sicuro-basso: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    background: var(--ring-giallo);
+    color: var(--ring-blu-scuro);
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+}
+
+#app, .ring-radice { height: 100%; }
+
+p { margin: 0; }
+
+/* ---------- Struttura della schermata ---------- */
+.ring-pagina {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ring-giallo);
+}
+
+.ring-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: calc(56px + var(--sicuro-alto));
+    padding: calc(var(--sicuro-alto) + 6px) 12px 6px;
+    background: var(--ring-blu);
+    color: #fff;
+}
+
+.ring-titolo {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ring-indietro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: -8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.ring-header-destra {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+.ring-header-pulsante {
+    display: flex;
+    padding: 6px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+.ring-header-pulsante:disabled { opacity: .45; }
+
+.ring-attivi-testo { font-size: 12px; font-weight: 700; }
+.ring-attivi-badge {
+    min-width: 44px;
+    padding: 2px 12px;
+    border: 1.5px solid #fff;
+    border-radius: 14px;
+    background: var(--ring-giallo);
+    color: var(--ring-blu);
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.ring-contenuto {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px;
+}
+
+.ring-piede { flex: none; }
+
+.ring-colonna {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+    margin: 0 auto;
+}
+.ring-colonna.centro { align-items: stretch; }
+
+/* ---------- Testi ---------- */
+.centro { text-align: center; }
+.ring-colonna.centro > p { text-align: center; }
+.ring-intestazione { font-size: 26px; font-weight: 700; text-align: center; }
+.ring-sottotitolo { margin-top: 14px; font-size: 16px; font-weight: 700; text-align: center; }
+.ring-sottotitolo.sinistra { margin-top: 6px; text-align: left; font-size: 16px; }
+h3.ring-sottotitolo { margin-bottom: 0; }
+.ring-titolo-pagina { margin: 0; font-size: 22px; text-align: center; }
+.ring-etichetta { margin-top: 4px; font-weight: 700; }
+.ring-avviso-privacy { color: var(--ring-errore); font-weight: 700; text-align: center; }
+.ring-consenso { font-weight: 700; }
+.ring-linea { width: 100%; height: 1px; margin: 10px 0 0; border: 0; background: rgba(16, 20, 117, .35); }
+.ring-vuoto { margin: 20px; text-align: center; }
+
+/* ---------- Pulsanti ---------- */
+.ring-btn {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ring-blu);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ring-btn.pericolo { background: var(--ring-pericolo); }
+.ring-btn:disabled, .ring-btn.disabilitato { opacity: .4; pointer-events: none; }
+.ring-btn.distanziato, .distanziato { margin-top: 10px; }
+.ring-btn.spazio-grande, .spazio-grande { margin-top: 20px; }
+
+/* ---------- Campi di testo ---------- */
+.ring-campo {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid rgba(16, 20, 117, .25);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ring-blu-scuro);
+    font: inherit;
+    font-size: 16px;          /* almeno 16px: evita lo zoom automatico su iPhone */
+    -webkit-appearance: none;
+    appearance: none;
+}
+.ring-campo::placeholder { color: #8A8DB8; }
+.ring-campo:disabled { background: #E6E6E6; color: #8A8A8A; -webkit-text-fill-color: #8A8A8A; opacity: 1; }
+select.ring-campo {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23101475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+input[type="date"].ring-campo { min-width: 0; }
+.ring-ricerca { margin-bottom: 12px; }
+
+/* ---------- Caricamento ---------- */
+.ring-spinner {
+    width: 30px;
+    height: 30px;
+    margin: 8px auto;
+    border: 3px solid rgba(23, 31, 176, .25);
+    border-top-color: var(--ring-blu);
+    border-radius: 50%;
+    animation: ring-gira .8s linear infinite;
+}
+@keyframes ring-gira { to { transform: rotate(360deg); } }
+
+/* ---------- Elenchi ---------- */
+.ring-elenco { display: flex; flex-direction: column; gap: 2px; }
+.ring-riga {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+button.ring-riga { cursor: pointer; }
+.ring-riga.trasparente { background: transparent; padding-left: 4px; padding-right: 4px; border-bottom: 1px solid rgba(16, 20, 117, .2); }
+.ring-riga-nome { font-size: 16px; font-weight: 700; }
+.ring-riga-dettaglio { font-size: 13px; opacity: .75; }
+.ring-riga-dettaglio.blocco { display: block; font-size: 12px; color: gray; opacity: 1; }
+.ring-riga-stato { font-size: 12px; color: var(--ring-errore); }
+.ring-riga-data { font-weight: 700; white-space: nowrap; }
+.ring-freccia { font-size: 22px; color: gray; }
+
+/* ---------- Fascia "STAY TUNED" (app atleti) ---------- */
+.ring-social {
+    padding: 14px 0 calc(18px + var(--sicuro-basso));
+    background: var(--ring-blu);
+}
+.ring-social.bloccata { opacity: .5; pointer-events: none; }
+.ring-social-titolo { margin-bottom: 10px; color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
+.ring-social-logo { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; }
+.ring-social-logo a { display: flex; align-items: center; justify-content: center; width: 56px; height: 44px; }
+.ring-social-logo img { width: 34px; height: 34px; object-fit: contain; }
+.ring-social-logo img.logo-sito { width: 40px; height: 40px; }
+
+/* ---------- Barra schede (app gestore) ---------- */
+.ring-tab {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 12px 0 calc(16px + var(--sicuro-basso));
+    background: var(--ring-blu);
+}
+.ring-tab-voce {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ring-testo-tab-spento);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.ring-tab-voce.attiva { color: #fff; font-weight: 700; }
+.ring-tab-cerchio { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; }
+.ring-tab-voce.attiva .ring-tab-cerchio { background: var(--ring-giallo); }
+.ring-tab-icona { font-size: 22px; line-height: 1; opacity: .55; }
+.ring-tab-voce.attiva .ring-tab-icona { opacity: 1; }
+
+/* ---------- Suggerimento "installa l'app" ---------- */
+.ring-installa {
+    position: relative;
+    margin-top: 18px;
+    padding: 14px 40px 14px 14px;
+    border-radius: 10px;
+    background: #fff;
+}
+.ring-installa-testo { margin-bottom: 10px; font-size: 14px; }
+.ring-installa-chiudi {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--ring-blu-scuro);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ---------- Finestre di dialogo ---------- */
+.dlg-sfondo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, .45);
+}
+.dlg-scheda {
+    width: 100%;
+    max-width: 420px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 20px 20px 14px;
+    border-radius: 14px;
+    background: #fff;
+    color: #1b1b1b;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+}
+.dlg-titolo { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.dlg-messaggio { margin-bottom: 14px; white-space: pre-line; }
+.dlg-pulsanti { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.dlg-pulsante {
+    min-height: 42px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ring-blu);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.dlg-pulsante.secondario { background: #E9E9F5; color: var(--ring-blu); }
+.dlg-elenco { display: flex; flex-direction: column; gap: 6px; }
+.dlg-voce {
+    padding: 12px 14px;
+    border: 1px solid rgba(23, 31, 176, .25);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ring-blu-scuro);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* ---------- Schermata di avvio (prima che l'app sia pronta) ---------- */
+.ring-avvio {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: var(--ring-giallo);
+    color: var(--ring-blu-scuro);
+    font-weight: 700;
+}
+.ring-avvio img { width: 120px; height: 120px; }
+
+/* ---------- Errori non gestiti ---------- */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 2000;
+    width: 100%;
+    padding: .7rem 1.25rem calc(.8rem + var(--sicuro-basso));
+    background: #ffffe0;
+    color: #000;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, .2);
+}
+#blazor-error-ui .dismiss { position: absolute; top: .5rem; right: .75rem; cursor: pointer; }
+
+/* ---------- Schermi larghi (computer/tablet): contenuto centrato ---------- */
+@media (min-width: 700px) {
+    .ring-pagina { max-width: 720px; margin: 0 auto; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .06); }
+}
