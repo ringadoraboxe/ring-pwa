@@ -12,7 +12,7 @@
          può quindi togliere la parte "internazionale" del browser, che pesa
          diversi MB e rallenterebbe il primo avvio. -->
     <InvariantGlobalization>true</InvariantGlobalization>
-
+   <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <!-- Elenco dei file per il funzionamento "offline" (service worker). -->
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
   </PropertyGroup>
